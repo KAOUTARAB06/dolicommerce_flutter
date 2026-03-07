@@ -28,7 +28,7 @@ class _SplashViewState extends State<SplashView> {
 
     return Scaffold(
 
-      backgroundColor: const Color.fromARGB(255, 167, 210, 231), // sky blue
+      backgroundColor: const Color(0xFF086BB7), 
 
       body: Center(
         child: Column(

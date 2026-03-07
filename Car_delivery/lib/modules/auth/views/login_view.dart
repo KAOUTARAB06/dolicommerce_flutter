@@ -17,7 +17,7 @@ class LoginView extends GetView<LoginController> {
 
         
           Container(
-            color: const Color(0xFF4FC3F7),
+            color: const Color(0xFF086BB7),
           ),
 
           
@@ -106,7 +106,7 @@ class LoginView extends GetView<LoginController> {
 
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4FC3F7),
+                        backgroundColor: const Color(0xFF086BB7),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(30),
                         ),
@@ -159,7 +159,7 @@ class LoginView extends GetView<LoginController> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
-            color: Color(0xFF4FC3F7),
+            color: Color(0xFF086BB7),
             width: 2,
           ),
         ),

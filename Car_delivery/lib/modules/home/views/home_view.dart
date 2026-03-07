@@ -1,68 +1,204 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/home_controller.dart';
-import '../../auth/views/login_view.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
+
+    final filters = ["All", "Approved", "Pending", "In progress"];
+
     return Scaffold(
+
       appBar: AppBar(
         title: const Text("Deliveries"),
-        backgroundColor: const Color.fromARGB(255, 35, 143, 194),
-
-        
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Get.offAll(() => const LoginView());
-          },
-        ),
+        centerTitle: true,
+        backgroundColor: Colors.blueAccent,
       ),
 
+      
       body: Column(
         children: [
-          
-          SizedBox(
-            height: 110,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(10),
 
-              children: [
-                statusCard("Approved", Colors.green),
-                statusCard("Pending", Colors.blue),
-                statusCard("En cours", Colors.red),
-              ],
+        
+          SizedBox(
+            height: 50,
+
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: filters.length,
+
+              itemBuilder: (context, index) {
+
+                String title = filters[index];
+
+                return Obx(() {
+
+                  bool isSelected =
+                      controller.selectedType.value == title ||
+                      (title == "All" &&
+                          controller.selectedType.value == null);
+
+                  return GestureDetector(
+
+                    onTap: () {
+
+                      if (title == "All") {
+                        controller.selectedType.value = null;
+                      } else {
+                        controller.selectedType.value = title;
+                      }
+                    },
+
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 8),
+
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+
+                      decoration: BoxDecoration(
+
+                        color: isSelected
+                            ? controller.getFilterColor(title)
+                            : Colors.grey.shade200,
+
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+
+                      child: Center(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: isSelected
+                                ? Colors.white
+                                : Colors.black,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                });
+              },
             ),
           ),
 
-          const SizedBox(height: 10),
-
-          /// DELIVERY LIST
+          
           Expanded(
             child: Obx(() {
-              final list =
-                  controller.deliveries[controller.selectedType.value]!;
+
+              final deliveries = controller.filteredDeliveries;
 
               return ListView.builder(
-                itemCount: list.length,
+                padding: const EdgeInsets.all(16),
+                itemCount: deliveries.length,
 
                 itemBuilder: (context, index) {
-                  return Card(
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 15,
-                      vertical: 8,
-                    ),
 
-                    child: ListTile(
-                      leading: const Icon(Icons.inventory_2, size: 30),
+                  final delivery = deliveries[index];
+                  final type = delivery["type"];
 
-                      title: Text(list[index]),
+                  return GestureDetector(
 
-                      subtitle: Text(controller.selectedType.value),
+                    onTap: () {
+                      Get.toNamed(
+                        "/order-detail",
+                        arguments: delivery,
+                      );
+                    },
+
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.all(16),
+
+                      decoration: BoxDecoration(
+
+                        color: controller.getCardColor(type),
+
+                        borderRadius: BorderRadius.circular(15),
+
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black12,
+                            blurRadius: 6,
+                          )
+                        ],
+                      ),
+
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+
+                        children: [
+
+                        
+                          Text(
+                            delivery["name"],
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                        
+                          Row(
+                            children: [
+
+                              const Icon(Icons.location_on,
+                                  color: Colors.green),
+
+                              const SizedBox(width: 6),
+
+                              Text(delivery["startPlace"]),
+                            ],
+                          ),
+
+                          const SizedBox(height: 6),
+
+                        
+                          Row(
+                            children: [
+
+                              const Icon(Icons.flag,
+                                  color: Colors.red),
+
+                              const SizedBox(width: 6),
+
+                              Text(delivery["endPlace"]),
+                            ],
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          
+                          Row(
+                            mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+
+                            children: [
+
+                              Text(
+                                "Start: ${delivery["startTime"]}",
+                              ),
+
+                              Text(
+                                "End: ${delivery["endTime"]}",
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          LinearProgressIndicator(
+                            value:
+                                controller.getProgress(type),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -71,34 +207,31 @@ class HomeView extends GetView<HomeController> {
           ),
         ],
       ),
-    );
-  }
 
-  Widget statusCard(String title, Color color) {
-    return GestureDetector(
-      onTap: () {
-        controller.selectedType.value = title;
-      },
+      
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.blueAccent,
+        currentIndex: 0,
 
-      child: Container(
-        width: 140,
-        margin: const EdgeInsets.only(right: 12),
+        items: const [
 
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(15),
-        ),
-
-        child: Center(
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.local_shipping),
+            label: "Home",
           ),
-        ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: "Profile",
+          ),
+        ],
+
+        onTap: (index) {
+
+          if (index == 1) {
+            Get.toNamed("/profile");
+          }
+        },
       ),
     );
   }
